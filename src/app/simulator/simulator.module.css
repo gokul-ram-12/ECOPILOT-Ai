@@ -1,0 +1,263 @@
+.simulatorPage {
+  min-height: 100vh;
+  padding: 40px 24px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.pageHeader h2 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pageHeader p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.splitLayout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: stretch;
+}
+
+/* ----------------------------------------------------
+   SLIDERS PANEL (Left)
+   ---------------------------------------------------- */
+.slidersPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.slidersPanel h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panelSub {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.sliderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.sliderGroup:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sliderLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sliderBadge {
+  background: rgba(34, 197, 94, 0.08);
+  color: var(--primary-green);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sliderInput {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  accent-color: var(--primary-green);
+}
+
+.sliderFooter {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ----------------------------------------------------
+   IMPACT PANEL (Right)
+   ---------------------------------------------------- */
+.impactPanel {
+  background: rgba(34, 197, 94, 0.02);
+  border: 1px solid rgba(34, 197, 94, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.impactPanel h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.savingsBox {
+  text-align: center;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+}
+
+.savingsLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.savingsValue {
+  font-size: 36px;
+  font-weight: 950;
+  color: var(--primary-green);
+  margin: 6px 0;
+  filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.2));
+}
+
+.savingsSub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Equivalents cards */
+.equivalentsSection h4,
+.projectionsSection h4 {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.equivGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.equivCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+
+.equivIcon {
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.equivCard h5 {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.equivCard p {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+/* Projections timeline */
+.projGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.projCard {
+  text-align: center;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.projCard span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.projCard strong {
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--primary-green);
+  margin-top: 2px;
+}
+
+.projCard p {
+  font-size: 9px;
+  color: var(--text-secondary);
+}
+
+/* ----------------------------------------------------
+   NO ASSESSMENT WELCOME CARD
+   ---------------------------------------------------- */
+.noAssessment {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.pulseSliders {
+  color: var(--primary-green);
+  animation: pulse-glow 2s infinite;
+}
+
+/* ----------------------------------------------------
+   RESPONSIVENESS
+   ---------------------------------------------------- */
+@media (max-width: 900px) {
+  .splitLayout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}

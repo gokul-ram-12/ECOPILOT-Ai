@@ -1,0 +1,33 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+}
+
+/* App page layout padding on desktop (clears the 260px sidebar) */
+.appPadding {
+  padding-left: 260px;
+}
+
+/* Landing page top header padding */
+.landingPadding {
+  padding-top: 72px;
+}
+
+/* Mobile responsive padding shifts */
+@media (max-width: 768px) {
+  .appPadding {
+    padding-left: 0;
+    padding-top: 56px; /* clears top header */
+    padding-bottom: 80px; /* clears bottom tab bar */
+  }
+
+  .landingPadding {
+    padding-top: 72px;
+  }
+}
