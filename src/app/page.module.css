@@ -55,6 +55,7 @@
   font-weight: 600;
   color: var(--primary-green);
   margin-bottom: 24px;
+  width: fit-content;
 }
 
 .h1 {
@@ -92,92 +93,383 @@
   align-items: center;
 }
 
-/* Carbon Gauge visual representation */
-.gaugePreview {
+/* ----------------------------------------------------
+   PRIORITY 1: CLIMATE COCKPIT
+   ---------------------------------------------------- */
+.cockpitCard {
   width: 100%;
-  max-width: 380px;
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 24px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 32px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
+  gap: 20px;
 }
 
-.gaugeHeader {
+.cockpitHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 12px;
+}
+
+.cockpitLiveIndicator {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
-  margin-bottom: 24px;
-  color: var(--text-secondary);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--error);
 }
 
-.leafGlow {
-  color: var(--primary-green);
-  filter: drop-shadow(0 0 8px var(--primary-green));
+.redBlinkDot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--error);
+  border-radius: 50%;
+  animation: blink 1.5s infinite ease-in-out;
 }
 
-.gaugeCircle {
-  position: relative;
-  width: 200px;
-  height: 200px;
+@keyframes blink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+.cockpitCategoryTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.cockpitTabBtn {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 8px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.cockpitTabBtnActive {
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--primary-green);
+}
+
+.cockpitDetailsArea {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.cockpitMetaRow {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
 
-.gaugeTrack {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.05);
-  stroke-width: 14;
-}
-
-.gaugeFill {
-  fill: none;
-  stroke: var(--secondary-teal);
-  stroke-width: 14;
-  stroke-linecap: round;
-  stroke-dasharray: 502; /* 2 * PI * 80 */
-  stroke-dashoffset: 210; /* fill percent offset */
-  transform: rotate(-90deg);
-  transform-origin: 100px 100px;
-  filter: drop-shadow(0 0 8px var(--secondary-teal));
-}
-
-.gaugeValue {
-  position: absolute;
-  text-align: center;
-}
-
-.gaugeValue h2 {
-  font-size: 40px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.gaugeValue p {
+.cockpitMetaLabel {
   font-size: 12px;
   color: var(--text-secondary);
-  margin-top: 4px;
+  display: block;
+  margin-bottom: 2px;
 }
 
-.gaugeFooter {
-  margin-top: 24px;
-  text-align: center;
+.cockpitMetaVal {
+  font-size: 24px;
+  font-weight: 850;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.statusBadge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.badgeAlert {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--error);
+}
+
+.badgeWarning {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning);
+}
+
+.badgeSuccess {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--primary-green);
+}
+
+.cockpitImpactRow {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.progressBarBg {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cockpitTipArea {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.tipIcon {
+  color: var(--primary-green);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cockpitTipArea p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.cockpitFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 14px;
 }
 
 .badgeConscious {
-  background: rgba(20, 184, 166, 0.15);
+  background: rgba(20, 184, 166, 0.12);
   color: var(--secondary-teal);
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: 9999px;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
+}
+
+.projectedReductionLabel {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* ----------------------------------------------------
+   PRIORITY 4: PRODUCT PREVIEW (Console Mockup)
+   ---------------------------------------------------- */
+.previewSection {
+  padding: 100px 24px;
+  background: rgba(255, 255, 255, 0.005);
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.dashboardMockup {
+  max-width: 1000px;
+  margin: 0 auto;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(10, 15, 30, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.mockNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mockLogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mockUserMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.mockAvatar {
+  width: 24px;
+  height: 24px;
+  background: var(--primary-green);
+  color: #0b1120;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.mockGrid {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 20px;
+}
+
+.mockCard {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mockCardHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.mockScoreDisplay {
+  display: flex;
+  align-items: baseline;
+  margin: 10px 0;
+}
+
+.mockScoreVal {
+  font-size: 36px;
+  font-weight: 850;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.mockScoreMax {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+
+.mockProgressBg {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mockProgressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-green), var(--secondary-teal));
+  border-radius: 3px;
+}
+
+.mockCardSub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.mockChartArea {
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  margin: 10px 0;
+}
+
+.chartBarGroup {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.chartBar, .chartBarActive {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  min-height: 10px;
+}
+
+.chartBarActive {
+  background: linear-gradient(180deg, var(--secondary-teal), var(--primary-green));
+}
+
+.barLabel {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--text-secondary);
+}
+
+.mockInsightsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mockInsightItem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.insightIcon {
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--primary-green);
+  padding: 6px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.insightText strong {
+  color: var(--text-primary);
 }
 
 /* ----------------------------------------------------
@@ -220,12 +512,222 @@
 }
 
 /* ----------------------------------------------------
+   PRIORITY 2: INTERACTIVE SIMULATOR DEMO
+   ---------------------------------------------------- */
+.simulatorSection {
+  padding: 100px 24px;
+  background: rgba(255, 255, 255, 0.002);
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.simulatorContainer {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 32px;
+}
+
+.simulatorSliders {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.simulatorSliders h3 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.sliderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.sliderVal {
+  color: var(--text-primary);
+}
+
+.simRangeInput {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.simRangeInput::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-green);
+  box-shadow: 0 0 8px var(--primary-green);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.simRangeInput::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+.simulatorOutputs {
+  padding: 28px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.04) 0%, rgba(20, 184, 166, 0.04) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.simGaugeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.simGaugeHeader h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.activeDot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--primary-green);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--primary-green);
+  display: inline-block;
+}
+
+.simStatsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.simStatCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.simStatVal {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.simStatLabel {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.simTreesCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.15);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.treesIcon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.simTreesCard h5 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.simTreesCard p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ----------------------------------------------------
+   PRIORITY 7: PERSONALIZED INSIGHTS SHOWCASE
+   ---------------------------------------------------- */
+.insightsSection {
+  padding: 100px 24px;
+  background: rgba(255, 255, 255, 0.005);
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.insightsGrid {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.insightCard {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.insightLabel {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.insightCard h4 {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.insightCard p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ----------------------------------------------------
    HOW IT WORKS
    ---------------------------------------------------- */
 .howItWorks {
   padding: 80px 24px;
   max-width: 1280px;
   margin: 0 auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
 }
 
 .stepsFlow {
@@ -268,6 +770,66 @@
 }
 
 /* ----------------------------------------------------
+   PRIORITY 5: COMPETITIVE ANGLE
+   ---------------------------------------------------- */
+.compareSection {
+  padding: 100px 24px;
+  background: rgba(255, 255, 255, 0.002);
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.compareContainer {
+  max-width: 900px;
+  margin: 0 auto;
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14.5px;
+}
+
+.compareTable th, .compareTable td {
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.compareTable th {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.featureName {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.compareTable td {
+  color: var(--text-secondary);
+}
+
+.activeCol {
+  background: rgba(34, 197, 94, 0.02);
+  color: var(--primary-green) !important;
+  font-weight: 600;
+  border-left: 1px solid rgba(34, 197, 94, 0.05);
+  border-right: 1px solid rgba(34, 197, 94, 0.05);
+}
+
+th.activeCol {
+  background: rgba(34, 197, 94, 0.05);
+}
+
+/* ----------------------------------------------------
    FEATURES SECTION
    ---------------------------------------------------- */
 .featuresSection {
@@ -302,12 +864,13 @@
 }
 
 /* ----------------------------------------------------
-   AI COACH DEMO
+   PRIORITY 3: INTERACTIVE AI COACH DEMO
    ---------------------------------------------------- */
 .coachDemoSection {
-  padding: 80px 24px;
+  padding: 100px 24px;
   max-width: 1280px;
   margin: 0 auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
 }
 
 .bullets {
@@ -328,7 +891,6 @@
   flex-shrink: 0;
 }
 
-/* Simulated chat box */
 .chatHeader {
   display: flex;
   align-items: center;
@@ -353,15 +915,15 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  height: 250px;
+  height: 220px;
   overflow-y: auto;
   padding-right: 4px;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .chatBubbleUser {
   align-self: flex-end;
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(34, 197, 94, 0.12);
   border: 1px solid rgba(34, 197, 94, 0.2);
   color: var(--text-primary);
   padding: 10px 16px;
@@ -372,36 +934,199 @@
 
 .chatBubbleCoach {
   align-self: flex-start;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   color: var(--text-primary);
   padding: 12px 16px;
   border-radius: 16px 16px 16px 0;
   max-width: 85%;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-.chatInputMock {
+.chatPromptSelect {
   margin-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 14px;
+}
+
+.chatPromptSelect p {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.promptBtnGrid {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chatPromptBtn {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 9999px;
-  padding: 8px 16px;
   color: var(--text-secondary);
-  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.2s ease;
 }
 
-.sendMock {
-  background: var(--primary-green);
-  border: none;
+.chatPromptBtn:hover:not(:disabled) {
+  background: rgba(34, 197, 94, 0.06);
+  border-color: rgba(34, 197, 94, 0.2);
+  color: var(--text-primary);
+}
+
+.chatPromptBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.typingIndicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.typingIndicator span {
+  width: 6px;
+  height: 6px;
+  background-color: var(--text-secondary);
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typingIndicator span:nth-child(1) { animation-delay: -0.32s; }
+.typingIndicator span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1.0); }
+}
+
+/* ----------------------------------------------------
+   FUTURE IMPACT FORECAST
+   ---------------------------------------------------- */
+.forecastSection {
+  padding: 100px 24px;
+  background: rgba(255, 255, 255, 0.005);
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.forecastContainer {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.forecastGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 28px;
+  padding: 32px;
+  align-items: center;
+}
+
+.forecastCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.forecastCard h4 {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.forecastYears {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.forecastPathRed, .forecastPathGreen {
+  width: 60px;
+  height: 160px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  margin: 16px 0;
+}
+
+.forecastPathBar {
+  width: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #000;
+  padding-bottom: 12px;
+  transition: height 0.6s ease;
+}
+
+.forecastPathRed .forecastPathBar {
+  background: linear-gradient(180deg, #f87171, #ef4444);
+  color: #fff;
+}
+
+.forecastPathGreen .forecastPathBar {
+  background: linear-gradient(180deg, var(--primary-green), var(--secondary-teal));
   color: #0b1120;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  cursor: pointer;
+}
+
+.forecastSub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.forecastSavingsCard {
+  background: rgba(20, 184, 166, 0.06);
+  border: 1px solid rgba(20, 184, 166, 0.15);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forecastSavingsCard h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary-teal);
+  margin: 0;
+}
+
+.savingsBig {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--secondary-teal) 0%, var(--primary-green) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.forecastSavingsCard p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
 }
 
 /* ----------------------------------------------------
@@ -431,6 +1156,57 @@
   font-size: 14px;
   font-weight: 600;
   margin-top: 4px;
+}
+
+/* ----------------------------------------------------
+   PRIORITY 6: GOOGLE ECOSYSTEM GRID
+   ---------------------------------------------------- */
+.googleSection {
+  padding: 100px 24px;
+  background: rgba(255, 255, 255, 0.002);
+  border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.googleGrid {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.googleCard {
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.googleIcon {
+  color: var(--primary-green);
+  filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.2));
+}
+
+.googleCard h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.googleCard p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.hostingNote {
+  text-align: center;
+  margin-top: 36px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
 }
 
 /* ----------------------------------------------------
@@ -525,6 +1301,17 @@
   text-align: center;
 }
 
+.aiTag {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--primary-green);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 750;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
 /* ----------------------------------------------------
    RESPONSIVENESS MEDIA QUERIES
    ---------------------------------------------------- */
@@ -548,6 +1335,22 @@
     justify-content: center;
   }
 
+  .cockpitCard {
+    margin: 0 auto;
+  }
+
+  .simulatorContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .mockGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mockCard:nth-child(3) {
+    grid-column: span 2;
+  }
+
   .coachDemoSection .heroContainer {
     grid-template-columns: 1fr;
     text-align: left;
@@ -556,12 +1359,26 @@
   .bullets {
     margin-bottom: 32px;
   }
+
+  .forecastGrid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .googleGrid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 768px) {
   .statsGrid,
   .stepsFlow,
-  .featuresGrid {
+  .featuresGrid,
+  .insightsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .googleGrid {
     grid-template-columns: 1fr;
   }
 

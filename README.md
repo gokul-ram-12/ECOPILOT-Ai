@@ -2,6 +2,8 @@
 
 EcoPilot AI transforms carbon footprint awareness from a one-time calculation into a continuous, AI-powered behavior change journey. Acting as a persistent climate coach, it analyzes personal lifestyle choices, generates gamified weekly challenges, simulates future choices in real-time, and builds collective community accountability.
 
+**Live Deployment Link**: [https://ecopilot-ai.vercel.app](https://github.com/gokul-ram-12/ECOPILOT-Ai) *(Configure environment variables in Vercel to unlock Gemini/Firebase)*
+
 ---
 
 ## 1. Problem & Opportunity
@@ -20,83 +22,179 @@ EcoPilot AI solves this by delivering **six core pillars** of behavior change:
 ## 2. Technical Architecture
 
 ```
-                       User Browser / Mobile
-                                │
-                                ▼
-                     Next.js 14 (App Router)
-                      CSS Modules Layouts
-                                │
-          ┌─────────────────────┼─────────────────────┐
-          ▼                     ▼                     ▼
-    Firebase Auth       Local Storage Mock       Firestore DB
-  (Google OAuth Signin)  (Offline Persistence) (Real-time Profiles)
-                                │
-                                ▼
-                       Next.js Route Handlers
-                       (API Backend Engine)
-                                │
-                ┌───────────────┴───────────────┐
-                ▼                               ▼
-       Carbon Calc Engine               Gemini 2.5 Flash API
-    (Regional Factors & Score)       (Reports, Challenges, Chat)
+                                 User Browser
+                                      │
+                                      ▼
+                             Vercel Edge Router
+                                      │
+                         ┌────────────┴────────────┐
+                         ▼                         ▼
+                  Next.js Static Assets      Serverless Functions
+                     (Global CDN)              (Next.js API Routes)
+                         │                         │
+                         ▼                         ▼
+                 ┌───────────────┬─────────────────┼────────────────────────┐
+                 ▼               ▼                 ▼                        ▼
+           Firebase Auth    Local Storage    Google Analytics          Gemini 2.5 Flash
+           (Anon/Google)   (Offline-First)  (Interaction Stats)     (Report, Challenge, Chat)
+                 │               │
+                 ▼               ▼
+           ┌───────────────────────┐
+           │     Cloud Firestore   │
+           │ (Real-time Sync Loop) │
+           └───────────────────────┘
 ```
 
 - **Frontend**: Next.js 14 App Router, TypeScript, Recharts, Lucide Icons, Vanilla CSS Modules.
-- **Backend & Services**: Next.js Route Handlers, Gemini 2.5 Flash API, Firebase client SDK, browser-persistent fallback engine.
+- **Backend**: Serverless Next.js Route Handlers deploying automatically to Vercel edge functions.
+- **Data Layers**: Cloud Firestore client SDK mapping, integrated with an automatic local storage fallback wrapper for seamless offline evaluation.
 
 ---
 
 ## 3. Database Schema (Firestore / Persistence Map)
-The system operates on a dual-mode database wrapper. If Firebase config keys are absent, it operates on a structured, browser-persistent replica of these collections:
-- **`users`**: Auth meta, points (XP), streak details, current levels, and community rank.
-- **`assessments`**: Historical record of Transport, Food, Energy, Shopping, and Travel outputs.
-- **`challenges` / `userChallenges`**: Status of weekly missions (`accepted`, `in_progress`, `completed`).
-- **`chatHistory`**: Short-term conversational coach logs.
+
+The database layers are structured into three key collections. If environment keys are omitted, the application runs on a structured client-side replica of this exact schema inside `localStorage`.
+
+### Collection 1: `users`
+Documents are keyed by the user's `uid` (Firebase Auth ID).
+```json
+{
+  "uid": "String (UID)",
+  "name": "String",
+  "email": "String",
+  "photoURL": "String (DiceBear avatar link)",
+  "createdAt": "Timestamp / ISO String",
+  "level": "Number",
+  "xp": "Number",
+  "streak": "Number",
+  "longestStreak": "Number",
+  "lastActiveDate": "Timestamp / ISO String",
+  "totalCO2Saved": "Number (kg)",
+  "communityRank": "Number"
+}
+```
+
+### Collection 2: `assessments`
+Documents are keyed by `assess_${uid}`.
+```json
+{
+  "id": "String (assess_UID)",
+  "uid": "String (UID)",
+  "transportScore": "Number (0-1000)",
+  "foodScore": "Number (0-1000)",
+  "energyScore": "Number (0-1000)",
+  "shoppingScore": "Number (0-1000)",
+  "travelScore": "Number (0-1000)",
+  "totalScore": "Number (0-1000)",
+  "breakdown": {
+    "transport": "Number (kg CO2/yr)",
+    "food": "Number (kg CO2/yr)",
+    "energy": "Number (kg CO2/yr)",
+    "shopping": "Number (kg CO2/yr)",
+    "travel": "Number (kg CO2/yr)"
+  },
+  "recommendations": [
+    {
+      "category": "String (e.g. 'transport')",
+      "title": "String",
+      "co2Saved": "Number (kg)",
+      "cost": "String ('Zero' | 'Low' | 'Medium')",
+      "text": "String"
+    }
+  ],
+  "createdAt": "Timestamp / ISO String"
+}
+```
+
+### Collection 3: `collections`
+Documents are keyed by `challenges_${uid}` or `chat_${uid}`.
+
+* **`challenges_${uid}` document**:
+```json
+{
+  "items": [
+    {
+      "id": "String",
+      "title": "String",
+      "description": "String",
+      "category": "String",
+      "estimatedCO2SavedKg": "Number",
+      "xpReward": "Number",
+      "difficulty": "String ('Easy' | 'Medium' | 'Hard')",
+      "accepted": "Boolean",
+      "completed": "Boolean",
+      "loggedDates": "Array of strings (ISO dates)"
+    }
+  ]
+}
+```
+
+* **`chat_${uid}` document**:
+```json
+{
+  "items": [
+    {
+      "sender": "String ('user' | 'coach')",
+      "text": "String",
+      "timestamp": "Timestamp / ISO String"
+    }
+  ]
+}
+```
 
 ---
 
 ## 4. Google Services Used & Integration Map
-- **Gemini 2.5 Flash**: Orchestrates personalized report generation, dynamically selects weekly challenges based on user footprint categories, and powers the 24/7 chat coach.
-- **Firebase Auth**: Manages sign-in sessions.
-- **Firestore**: Retains real-time records.
+- **Gemini 2.5 Flash**: Processes raw assessment metrics to build budget-aware reports, generates personalized weekly challenges matching high emissions fields, and conducts natural language dialogues as a context-aware chat coach.
+- **Firebase Authentication**: Manages secure sessions, supporting Anonymous access (for initial instant setup) and Google Sign-In (for cross-device synchronization).
+- **Cloud Firestore**: Holds persistent state for user profiles, assessment reports, goals, and chat histories, synchronizing instantly.
+- **Google Analytics**: Captures custom events (e.g., challenges accepted, simulations performed, assessment completed) to monitor user engagement.
 
 ---
 
 ## 5. AI Prompt Engineering Documentation
 
 ### Prompt 1: Climate Report Generator
-- **System**: `You are EcoPilot, an expert climate coach. Analyze this user's carbon assessment and generate a warm, actionable, personalized climate report. Respond in clean markdown.`
-- **Inputs**: User's name, total footprint, category scores, top emission category, level, and streaks.
-- **Output**: Returns a JSON object with:
-  1. `summary`: Two sentences explaining their profile.
-  2. `topSources`: Array of 3 items explaining where they emit most and why it matters.
-  3. `recommendations`: 5 budget-aware, custom action goals with estimated carbon savings.
-  4. `motivationalClose`: Warm closing remark.
+* **System Prompt**:
+  `You are EcoPilot, an expert climate coach. Analyze this user's carbon assessment and generate a warm, actionable, personalized climate report. Respond strictly in valid JSON format matching this schema: { summary: string, topSources: [{ title: string, reason: string }], recommendations: [{ category: string, title: string, co2Saved: number, cost: string, text: string }] }. Avoid any markdown formatting in the output, write it as raw JSON.`
+* **Prompt Evolution**:
+  * *V1*: Freeform markdown text generation. Resulted in varying layouts and difficult-to-parse recommendation blocks.
+  * *V2*: JSON constraints added. Resulted in occasional double-nesting or missing categories.
+  * *V3 (Current)*: Strict JSON schema enforcement with explicitly defined keys (`co2Saved` as number, `cost` restricted to three levels) to guarantee seamless user interface rendering.
 
-### Prompt 2: Weekly Challenge Generator
-- **System**: `You are EcoPilot's challenge engine. Generate 3 weekly sustainability challenges for this user. Challenges must be practical, budget-friendly, and achievable within 7 days.`
-- **Inputs**: Top emission category, annual CO2 footprint, active streak, and user level.
-- **Output**: Returns a JSON array of 3 challenge items containing title, description, category, estimated CO2 saved, XP reward, and difficulty.
-
-### Prompt 3: Persistent Coach Chat
-- **System**: `You are EcoPilot, a friendly and knowledgeable personal climate coach. You know this user personally from their data. Be warm, practical, and never preachy. Keep responses under 150 words unless the user asks for depth.`
-- **Inputs**: User name, total carbon, score/1000, top category, streak days, level, active challenges count, and last 5 message turns.
+### Prompt 2: Persistent Coach Chat
+* **System Prompt**:
+  `You are EcoPilot, a friendly and knowledgeable personal climate coach. You know this user personally from their carbon score. Be warm, practical, and never preachy. Keep responses under 150 words. Refer to their current score, active goals, and streak metrics when responding to guide them.`
+* **Prompt Evolution**:
+  * *V1*: Standard LLM chat. Tended to write long essays and forgot the user's carbon score.
+  * *V2 (Current)*: Context-injection added (dynamically prefixing the conversation history with the user's active scores and selected challenges). Strict length constraints (150 words) added to keep responses conversational.
 
 ---
 
-## 6. How to Run Locally
+## 6. GenAI vs Human Work Table
+
+| Component | GenAI Contribution | Human Contribution | Description |
+| :--- | :--- | :--- | :--- |
+| **Logic & Formulas** | 10% | 90% | Carbon math formulas, emission factors, and local database sync fallbacks were designed and coded by hand to ensure absolute mathematical correctness. |
+| **UI Components** | 40% | 60% | React components, layout compositions, and Recharts graph integrations were code-generated, then manually customized and structured. |
+| **Aesthetic Styling** | 30% | 70% | Dark theme glassmorphism tokens, cockpit transitions, and responsive modules were built using pure CSS modules. |
+| **AI Integrations** | 80% | 20% | System prompts, prompt structuring, and API response stream handling were generated by Gemini, with human-reviewed schema parsers. |
+
+---
+
+## 7. How to Run Locally
 
 ### Prerequisites
 - Node.js (v18 or higher)
 - npm
 
-### 1. Configure Environment Variables (Optional)
+### 1. Configure Environment Variables
 Create a `.env.local` file in the root directory and add:
 ```env
-# Gemini API Configuration
+# Gemini API Key
 GEMINI_API_KEY=your_gemini_api_key_here
 
-# Firebase Client SDK Configuration (Optional: defaults to LocalStorage fallback if omitted)
+# Firebase Client SDK Configuration (Optional: runs in LocalStorage mock mode if omitted)
 NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_auth_domain
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
@@ -123,7 +221,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 7. Compliance & Accessibility
+## 8. Compliance & Accessibility
 EcoPilot AI is designed in compliance with the **WCAG 2.1 AA** accessibility standard:
 - Contrast ratio exceeding 4.5:1 on all text panels.
 - Semantic HTML tags (`<main>`, `<header>`, `<footer>`, `<aside>`, `<nav>`, `<table>`).

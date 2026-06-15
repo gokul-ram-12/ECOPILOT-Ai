@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /assessments/{assessId} {
+      allow read, write: if request.auth != null && (assessId == 'assess_' + request.auth.uid);
+    }
+    match /collections/{collectionId} {
+      allow read, write: if request.auth != null && (collectionId == 'challenges_' + request.auth.uid || collectionId == 'chat_' + request.auth.uid);
+    }
+  }
+}
