@@ -50,7 +50,7 @@ export const Navigation: React.FC = () => {
             <span className={styles.logoText}>EcoPilot <span className={styles.aiTag}>AI</span></span>
           </Link>
           
-          <nav className={`${styles.landingNav} ${isOpen ? styles.active : ''}`}>
+          <nav id="landing-nav" className={`${styles.landingNav} ${isOpen ? styles.active : ''}`}>
             {user ? (
               <>
                 <Link href="/dashboard" className={styles.navLink} onClick={() => setIsOpen(false)}>
@@ -72,7 +72,13 @@ export const Navigation: React.FC = () => {
             )}
           </nav>
 
-          <button className={styles.hamburger} onClick={() => setIsOpen(!isOpen)} aria-label="Toggle Navigation">
+          <button
+            className={styles.hamburger}
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={isOpen}
+            aria-controls="landing-nav"
+          >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
@@ -107,10 +113,11 @@ export const Navigation: React.FC = () => {
             const Icon = item.icon;
             const isActive = pathname === item.path;
             return (
-              <Link 
-                key={item.path} 
-                href={item.path} 
+            <Link
+                key={item.path}
+                href={item.path}
                 className={`${styles.sidebarLink} ${isActive ? styles.sidebarLinkActive : ''}`}
+                aria-current={isActive ? 'page' : undefined}
               >
                 <Icon size={20} />
                 <span>{item.name}</span>
@@ -149,10 +156,11 @@ export const Navigation: React.FC = () => {
           const Icon = item.icon;
           const isActive = pathname === item.path;
           return (
-            <Link 
-              key={item.path} 
-              href={item.path} 
+            <Link
+              key={item.path}
+              href={item.path}
               className={`${styles.bottomBarLink} ${isActive ? styles.bottomBarActive : ''}`}
+              aria-current={isActive ? 'page' : undefined}
             >
               <Icon size={20} />
               <span className={styles.bottomBarText}>{item.name}</span>

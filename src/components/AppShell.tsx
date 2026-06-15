@@ -23,7 +23,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   return (
     <div className={styles.shell}>
       <Navigation />
-      <main className={`${styles.main} ${useAppLayout ? styles.appPadding : ''} ${isLanding ? styles.landingPadding : ''}`}>
+      <main
+        id="main-content"
+        className={`${styles.main} ${useAppLayout ? styles.appPadding : ''} ${isLanding ? styles.landingPadding : ''}`}
+      >
         {children}
       </main>
     </div>

@@ -145,22 +145,24 @@ export default function AssessmentPage() {
   };
 
   // Stepper helper
-  const renderStepper = (value: number, min: number, max: number, onChange: (val: number) => void) => (
+  const renderStepper = (value: number, min: number, max: number, onChange: (val: number) => void, label?: string) => (
     <div className={styles.stepper}>
-      <button 
-        type="button" 
+      <button
+        type="button"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         className={styles.stepperBtn}
+        aria-label={label ? `Decrease ${label}` : 'Decrease'}
       >
         <Minus size={16} />
       </button>
-      <span className={styles.stepperValue}>{value}</span>
-      <button 
-        type="button" 
+      <span className={styles.stepperValue} aria-live="polite" aria-atomic="true">{value}</span>
+      <button
+        type="button"
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         className={styles.stepperBtn}
+        aria-label={label ? `Increase ${label}` : 'Increase'}
       >
         <Plus size={16} />
       </button>
@@ -182,9 +184,16 @@ export default function AssessmentPage() {
               {currentStep === 5 && 'Travel & Flights'}
             </span>
           </div>
-          <div className={styles.progressBar}>
-            <div 
-              className={styles.progressFill} 
+          <div
+            className={styles.progressBar}
+            role="progressbar"
+            aria-valuenow={currentStep}
+            aria-valuemin={1}
+            aria-valuemax={5}
+            aria-label={`Assessment progress: step ${currentStep} of 5`}
+          >
+            <div
+              className={styles.progressFill}
               style={{ width: `${(currentStep / 5) * 100}%` }}
             ></div>
           </div>
@@ -444,7 +453,7 @@ export default function AssessmentPage() {
                     <h4>Online Shopping Orders</h4>
                     <p>Includes courier delivery, transit vehicle fuel, and package waste (4.5 kg CO₂/order).</p>
                   </div>
-                  {renderStepper(shopping.onlineOrdersPerMonth, 0, 50, (val) => updateShopping('onlineOrdersPerMonth', val))}
+                  {renderStepper(shopping.onlineOrdersPerMonth, 0, 50, (val) => updateShopping('onlineOrdersPerMonth', val), 'online orders per month')}
                   <span className={styles.stepperTotal}>/ month</span>
                 </div>
                 
@@ -453,7 +462,7 @@ export default function AssessmentPage() {
                     <h4>New Clothing Items</h4>
                     <p>Includes textile manufacturing, chemical dyeing, and global shipping (10 kg CO₂/item).</p>
                   </div>
-                  {renderStepper(shopping.clothingItemsPerMonth, 0, 30, (val) => updateShopping('clothingItemsPerMonth', val))}
+                  {renderStepper(shopping.clothingItemsPerMonth, 0, 30, (val) => updateShopping('clothingItemsPerMonth', val), 'clothing items per month')}
                   <span className={styles.stepperTotal}>/ month</span>
                 </div>
 
@@ -462,7 +471,7 @@ export default function AssessmentPage() {
                     <h4>Major Electronics Purchased</h4>
                     <p>Includes manufacturing minerals, batteries, processors, and logistics (70 kg CO₂/gadget).</p>
                   </div>
-                  {renderStepper(shopping.electronicsPerYear, 0, 10, (val) => updateShopping('electronicsPerYear', val))}
+                  {renderStepper(shopping.electronicsPerYear, 0, 10, (val) => updateShopping('electronicsPerYear', val), 'electronics per year')}
                   <span className={styles.stepperTotal}>/ year</span>
                 </div>
               </div>
@@ -481,7 +490,7 @@ export default function AssessmentPage() {
                     <h4>Short-Haul Flights (under 4 hours)</h4>
                     <p>Includes domestic or quick regional roundtrips (255 kg CO₂/flight).</p>
                   </div>
-                  {renderStepper(travel.shortHaulFlights, 0, 30, (val) => updateTravel('shortHaulFlights', val))}
+                  {renderStepper(travel.shortHaulFlights, 0, 30, (val) => updateTravel('shortHaulFlights', val), 'short-haul flights per year')}
                   <span className={styles.stepperTotal}>/ year</span>
                 </div>
 
@@ -490,7 +499,7 @@ export default function AssessmentPage() {
                     <h4>Long-Haul Flights (over 4 hours)</h4>
                     <p>Includes international long trips with high fuel loads (1,620 kg CO₂/flight).</p>
                   </div>
-                  {renderStepper(travel.longHaulFlights, 0, 15, (val) => updateTravel('longHaulFlights', val))}
+                  {renderStepper(travel.longHaulFlights, 0, 15, (val) => updateTravel('longHaulFlights', val), 'long-haul flights per year')}
                   <span className={styles.stepperTotal}>/ year</span>
                 </div>
 
@@ -499,7 +508,7 @@ export default function AssessmentPage() {
                     <h4>Hotel Lodging Stays</h4>
                     <p>Includes hotel HVAC running, pool heat, laundry services, and buffers (15 kg CO₂/night).</p>
                   </div>
-                  {renderStepper(travel.hotelNights, 0, 100, (val) => updateTravel('hotelNights', val))}
+                  {renderStepper(travel.hotelNights, 0, 100, (val) => updateTravel('hotelNights', val), 'hotel nights per year')}
                   <span className={styles.stepperTotal}>/ year</span>
                 </div>
               </div>
