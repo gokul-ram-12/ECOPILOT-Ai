@@ -89,7 +89,7 @@ export default function CoachPage() {
     shopping: assessment.shopping,
     travel: assessment.travel
   };
-  const topCategory = Object.entries(breakdown).sort((a: any, b: any) => b[1] - a[1])[0][0];
+  const topCategory = Object.entries(breakdown).sort((a, b) => b[1] - a[1])[0][0];
 
   return (
     <div className={styles.coachPage}>

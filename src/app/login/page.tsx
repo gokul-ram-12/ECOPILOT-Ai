@@ -30,7 +30,7 @@ function LoginContent() {
       // If user has assessment, go to dashboard, else go to assessment
       const hasAssessment = localStorage.getItem('ecopilot_assessments');
       const parsed = hasAssessment ? JSON.parse(hasAssessment) : [];
-      const hasUserAssessment = parsed.some((a: any) => a.userId === user.uid);
+      const hasUserAssessment = (parsed as { userId: string }[]).some((a) => a.userId === user.uid);
       
       if (hasUserAssessment) {
         router.push('/dashboard');
@@ -124,12 +124,14 @@ function LoginContent() {
 
           <div className={styles.tabHeader}>
             <button 
+              type="button"
               className={`${styles.tabBtn} ${activeTab === 'login' ? styles.activeTab : ''}`}
               onClick={() => { setActiveTab('login'); setError(''); }}
             >
               Sign In
             </button>
             <button 
+              type="button"
               className={`${styles.tabBtn} ${activeTab === 'signup' ? styles.activeTab : ''}`}
               onClick={() => { setActiveTab('signup'); setError(''); }}
             >

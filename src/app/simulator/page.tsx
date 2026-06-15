@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useApp } from '@/context/AppContext';
+import { useApp, Assessment } from '@/context/AppContext';
 import { 
   Sliders, 
   Leaf, 
@@ -33,20 +33,23 @@ export default function SimulatorPage() {
     
     // Deduce commute days
     const isCarUser = assessment.transport > 0;
-    const dailyKm = 20; // fallback default
+    const dailyKm = 20;
     
     // Deduce meat meals based on diet
     let meatMeals = 14;
     const diet = localStorage.getItem(`ecopilot_assessments`);
     if (diet) {
       try {
-        const parsed = JSON.parse(diet);
-        const userA = parsed.find((a: any) => a.userId === user?.uid);
+        const parsed = JSON.parse(diet) as Assessment[];
+        const userA = parsed.find((a) => a.userId === user?.uid);
         if (userA) {
-          if (userA.food.dietType === 'heavy_meat_eater') meatMeals = 18;
-          else if (userA.food.dietType === 'vegan') meatMeals = 0;
-          else if (userA.food.dietType === 'vegetarian') meatMeals = 0;
-          else if (userA.food.dietType === 'flexitarian') meatMeals = 6;
+          const foodInput = userA.inputs?.food || (userA.food as any);
+          if (foodInput && typeof foodInput === 'object') {
+            if (foodInput.dietType === 'heavy_meat_eater') meatMeals = 18;
+            else if (foodInput.dietType === 'vegan') meatMeals = 0;
+            else if (foodInput.dietType === 'vegetarian') meatMeals = 0;
+            else if (foodInput.dietType === 'flexitarian') meatMeals = 6;
+          }
         }
       } catch(e) {}
     }
@@ -56,12 +59,15 @@ export default function SimulatorPage() {
     const items = localStorage.getItem(`ecopilot_assessments`);
     if (items) {
       try {
-        const parsed = JSON.parse(items);
-        const userA = parsed.find((a: any) => a.userId === user?.uid);
+        const parsed = JSON.parse(items) as Assessment[];
+        const userA = parsed.find((a) => a.userId === user?.uid);
         if (userA) {
-          energyKwh = userA.energy.monthlyValue;
-          if (userA.energy.valueType === 'inr') {
-            energyKwh = Math.round(energyKwh / 7);
+          const energyInput = userA.inputs?.energy || (userA.energy as any);
+          if (energyInput && typeof energyInput === 'object') {
+            energyKwh = energyInput.monthlyValue;
+            if (energyInput.valueType === 'inr') {
+              energyKwh = Math.round(energyKwh / 7);
+            }
           }
         }
       } catch(e) {}
@@ -72,10 +78,13 @@ export default function SimulatorPage() {
     const shop = localStorage.getItem(`ecopilot_assessments`);
     if (shop) {
       try {
-        const parsed = JSON.parse(shop);
-        const userA = parsed.find((a: any) => a.userId === user?.uid);
+        const parsed = JSON.parse(shop) as Assessment[];
+        const userA = parsed.find((a) => a.userId === user?.uid);
         if (userA) {
-          purchases = userA.shopping.onlineOrdersPerMonth;
+          const shoppingInput = userA.inputs?.shopping || (userA.shopping as any);
+          if (shoppingInput && typeof shoppingInput === 'object') {
+            purchases = shoppingInput.onlineOrdersPerMonth;
+          }
         }
       } catch(e) {}
     }
@@ -84,11 +93,14 @@ export default function SimulatorPage() {
     if (assessment.energy > 0) {
       const e = localStorage.getItem(`ecopilot_assessments`);
       try {
-        const parsed = JSON.parse(e || '');
-        const userA = parsed.find((a: any) => a.userId === user?.uid);
+        const parsed = JSON.parse(e || '') as Assessment[];
+        const userA = parsed.find((a) => a.userId === user?.uid);
         if (userA) {
-          if (userA.energy.source === 'solar') energySourceFactor = 0.05;
-          else if (userA.energy.source === 'mixed') energySourceFactor = 0.45;
+          const energyInput = userA.inputs?.energy || (userA.energy as any);
+          if (energyInput && typeof energyInput === 'object') {
+            if (energyInput.source === 'solar') energySourceFactor = 0.05;
+            else if (energyInput.source === 'mixed') energySourceFactor = 0.45;
+          }
         }
       } catch(e) {}
     }

@@ -12,6 +12,7 @@ export interface Assessment extends CO2Breakdown {
   color: string;
   badge: string;
   id?: string;
+  inputs?: AssessmentData;
 }
 
 interface UserProfile {
@@ -98,8 +99,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       
       if (currentUser) {
         // Load user's assessment
-        const assessments = mockDb.get('assessments');
-        const userAssessment = assessments.find((a: any) => a.userId === currentUser.uid);
+        const assessments = mockDb.get('assessments') as Assessment[];
+        const userAssessment = assessments.find((a) => a.userId === currentUser.uid);
         if (userAssessment) {
           setAssessment(userAssessment);
         } else {
@@ -107,11 +108,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         // Load challenges
-        let userChalls = mockDb.get(`challenges_${currentUser.uid}`);
+        let userChalls = mockDb.get(`challenges_${currentUser.uid}`) as UserChallenge[];
         if (!userChalls || userChalls.length === 0) {
           // Fallback to seeding default weekly challenges
-          const defaults = mockDb.get('challenges');
-          userChalls = defaults.slice(0, 3).map((c: any) => ({
+          const defaults = mockDb.get('challenges') as UserChallenge[];
+          userChalls = defaults.slice(0, 3).map((c) => ({
             ...c,
             status: 'accepted' as const
           }));
@@ -173,6 +174,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       userId: user.uid,
       createdAt: new Date().toISOString(),
       ...data,
+      inputs: data,
       ...assessmentResult,
     });
 
@@ -222,10 +224,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       const resData = await res.json();
       if (resData.success && resData.challenges) {
-        const generated = resData.challenges.map((c: any) => ({
-          ...c,
-          status: 'accepted'
-        }));
+        const generated = (resData.challenges as any[]).map((c) => ({
+          id: c.id || `challenge_${Date.now()}_${Math.random()}`,
+          title: c.title,
+          description: c.description,
+          category: c.category,
+          estimatedCO2SavedKg: c.estimatedCO2SavedKg,
+          xpReward: c.xpReward,
+          difficulty: c.difficulty,
+          status: 'accepted' as const
+        })) as UserChallenge[];
         setChallenges(generated);
         mockDb.set(`challenges_${user.uid}`, generated);
       }
@@ -384,10 +392,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       const resData = await res.json();
       if (resData.success && resData.challenges) {
-        const newChallenges = resData.challenges.map((c: any) => ({
-          ...c,
-          status: 'accepted'
-        }));
+        const newChallenges = (resData.challenges as any[]).map((c) => ({
+          id: c.id || `challenge_${Date.now()}_${Math.random()}`,
+          title: c.title,
+          description: c.description,
+          category: c.category,
+          estimatedCO2SavedKg: c.estimatedCO2SavedKg,
+          xpReward: c.xpReward,
+          difficulty: c.difficulty,
+          status: 'accepted' as const
+        })) as UserChallenge[];
         setChallenges(newChallenges);
         mockDb.set(`challenges_${user.uid}`, newChallenges);
       }

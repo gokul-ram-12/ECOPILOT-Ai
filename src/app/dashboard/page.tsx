@@ -239,7 +239,7 @@ export default function DashboardPage() {
                     ))}
                   </Pie>
                   <Tooltip 
-                    formatter={(value: any) => [`${(value || 0).toLocaleString()} kg`, 'Emissions']}
+                    formatter={(value: any) => [`${Number(value || 0).toLocaleString()} kg`, 'Emissions']}
                     contentStyle={{ 
                       backgroundColor: '#111827', 
                       borderColor: 'rgba(255, 255, 255, 0.08)',

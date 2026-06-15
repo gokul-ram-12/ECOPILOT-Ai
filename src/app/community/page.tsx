@@ -24,7 +24,7 @@ export default function CommunityPage() {
   const allDbUsers = mockDb.get('users');
   
   // Make sure current logged-in user is updated with latest session XP
-  const activeUserInListIndex = allDbUsers.findIndex((u: any) => u.uid === user.uid);
+  const activeUserInListIndex = allDbUsers.findIndex((u: { uid: string }) => u.uid === user.uid);
   if (activeUserInListIndex >= 0) {
     allDbUsers[activeUserInListIndex] = { ...allDbUsers[activeUserInListIndex], ...user };
   } else {

@@ -168,14 +168,14 @@ if (typeof window !== 'undefined') {
 
 export const mockDb = {
   // Get collection
-  get: (collectionName: string): any[] => {
+  get: <T = any>(collectionName: string): T[] => {
     if (typeof window === 'undefined') return [];
     const val = localStorage.getItem(`ecopilot_${collectionName}`);
-    return val ? JSON.parse(val) : [];
+    return val ? (JSON.parse(val) as T[]) : [];
   },
 
   // Save collection
-  set: (collectionName: string, data: any[]) => {
+  set: <T = any>(collectionName: string, data: T[]) => {
     if (typeof window === 'undefined') return;
     localStorage.setItem(`ecopilot_${collectionName}`, JSON.stringify(data));
 

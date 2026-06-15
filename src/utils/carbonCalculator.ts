@@ -46,7 +46,7 @@ export function calculateTransportCO2(transport: AssessmentData['transport']): n
   }
 
   if (transport.mode === 'car') {
-    const dailyKm = transport.dailyKm || 0;
+    const dailyKm = Math.max(0, transport.dailyKm || 0);
     const annualKm = dailyKm * 365;
     let factor = 0.21; // petrol default
     if (transport.fuelType === 'diesel') factor = 0.17;
@@ -56,7 +56,7 @@ export function calculateTransportCO2(transport: AssessmentData['transport']): n
   }
 
   if (transport.mode === 'public') {
-    const hoursPerWeek = transport.publicHoursPerWeek || 0;
+    const hoursPerWeek = Math.max(0, transport.publicHoursPerWeek || 0);
     const speed = 25; // average speed in km/h
     const annualKm = hoursPerWeek * speed * 52;
     
@@ -89,7 +89,7 @@ export function calculateFoodCO2(food: AssessmentData['food']): number {
 }
 
 export function calculateEnergyCO2(energy: AssessmentData['energy']): number {
-  let kwh = energy.monthlyValue || 0;
+  let kwh = Math.max(0, energy.monthlyValue || 0);
   if (energy.valueType === 'inr') {
     kwh = kwh / 7; // Convert INR to kWh at typical 7 INR/kWh rate
   }
@@ -104,16 +104,16 @@ export function calculateEnergyCO2(energy: AssessmentData['energy']): number {
 }
 
 export function calculateShoppingCO2(shopping: AssessmentData['shopping']): number {
-  const onlineCo2 = (shopping.onlineOrdersPerMonth || 0) * 12 * 4.5;
-  const clothingCo2 = (shopping.clothingItemsPerMonth || 0) * 12 * 10;
-  const electronicsCo2 = (shopping.electronicsPerYear || 0) * 70;
+  const onlineCo2 = Math.max(0, shopping.onlineOrdersPerMonth || 0) * 12 * 4.5;
+  const clothingCo2 = Math.max(0, shopping.clothingItemsPerMonth || 0) * 12 * 10;
+  const electronicsCo2 = Math.max(0, shopping.electronicsPerYear || 0) * 70;
   return Math.round(onlineCo2 + clothingCo2 + electronicsCo2);
 }
 
 export function calculateTravelCO2(travel: AssessmentData['travel']): number {
-  const shortCo2 = (travel.shortHaulFlights || 0) * 255;
-  const longCo2 = (travel.longHaulFlights || 0) * 1620;
-  const hotelCo2 = (travel.hotelNights || 0) * 15;
+  const shortCo2 = Math.max(0, travel.shortHaulFlights || 0) * 255;
+  const longCo2 = Math.max(0, travel.longHaulFlights || 0) * 1620;
+  const hotelCo2 = Math.max(0, travel.hotelNights || 0) * 15;
   return Math.round(shortCo2 + longCo2 + hotelCo2);
 }
 

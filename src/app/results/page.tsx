@@ -71,7 +71,7 @@ export default function ResultsPage() {
           shopping: assessment.shopping,
           travel: assessment.travel
         };
-        const topCategory = Object.entries(breakdown).sort((a: any, b: any) => b[1] - a[1])[0][0];
+        const topCategory = Object.entries(breakdown).sort((a, b) => b[1] - a[1])[0][0];
 
         const res = await fetch('/api/generate-report', {
           method: 'POST',
@@ -107,7 +107,7 @@ export default function ResultsPage() {
     };
   }, [user, assessment]);
 
-  const streamText = (reportData: any) => {
+  const streamText = (reportData: { summary: string; recommendations: string[]; topSources?: string[] }) => {
     // Clear any previous running timers
     if (summaryTimerRef.current) clearInterval(summaryTimerRef.current);
     if (actionTimerRef.current) clearInterval(actionTimerRef.current);

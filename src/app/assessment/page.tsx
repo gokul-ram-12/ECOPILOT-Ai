@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import { AssessmentData } from '@/utils/carbonCalculator';
 import { 
   Car, 
   Bike, 
@@ -21,6 +22,33 @@ import {
 } from 'lucide-react';
 import styles from './assessment.module.css';
 
+const COMMUTE_MODES = [
+  { id: 'walk_cycle', label: 'Walk / Cycle', icon: Bike },
+  { id: 'public', label: 'Public Transport', icon: Bus },
+  { id: 'car', label: 'Private Car', icon: Car },
+  { id: 'wfh', label: 'Work From Home', icon: Home }
+] as const;
+
+const DIET_TYPES = [
+  { id: 'vegan', label: 'Vegan', desc: 'No animal products', em: '1.0 t CO₂/yr' },
+  { id: 'vegetarian', label: 'Vegetarian', desc: 'No meat, includes dairy/eggs', em: '1.4 t CO₂/yr' },
+  { id: 'flexitarian', label: 'Flexitarian', desc: 'Mostly plant-based, occasional meat', em: '1.9 t CO₂/yr' },
+  { id: 'meat_eater', label: 'Meat Eater', desc: 'Standard poultry, fish, some red meat', em: '2.5 t CO₂/yr' },
+  { id: 'heavy_meat_eater', label: 'Heavy Meat Eater', desc: 'Red meat or lamb almost daily', em: '3.3 t CO₂/yr' }
+] as const;
+
+const LOCAL_FOOD_RATIOS = [
+  { id: 'under_25', label: 'Under 25% (Mostly imported)' },
+  { id: '25_50', label: '25% to 50%' },
+  { id: 'over_50', label: 'Over 50% (Farm-to-table focus)' }
+] as const;
+
+const ENERGY_SOURCES = [
+  { id: 'grid', label: 'Standard Grid Power', desc: 'Fossil-fuel mix (coal/gas)', factor: '0.82 kg/kWh' },
+  { id: 'mixed', label: 'Mixed Clean Grid', desc: 'Standard grid + partial rooftop solar', factor: '0.45 kg/kWh' },
+  { id: 'solar', label: '100% Rooftop Solar', desc: 'Self-sufficient solar array', factor: '0.05 kg/kWh' }
+] as const;
+
 export default function AssessmentPage() {
   const { user, submitAssessment } = useApp();
   const router = useRouter();
@@ -34,7 +62,7 @@ export default function AssessmentPage() {
   }, [user, router]);
 
   // Form State
-  const [transport, setTransport] = useState<any>({
+  const [transport, setTransport] = useState<AssessmentData['transport']>({
     mode: 'car',
     fuelType: 'petrol',
     dailyKm: 15,
@@ -42,26 +70,26 @@ export default function AssessmentPage() {
     publicMode: 'bus'
   });
 
-  const [food, setFood] = useState<any>({
+  const [food, setFood] = useState<AssessmentData['food']>({
     dietType: 'meat_eater',
     wasteLevel: 'occasional',
     localFoodRatio: '25_50'
   });
 
-  const [energy, setEnergy] = useState<any>({
+  const [energy, setEnergy] = useState<AssessmentData['energy']>({
     monthlyValue: 300,
     valueType: 'kwh',
     source: 'grid',
     homeSize: '2bhk'
   });
 
-  const [shopping, setShopping] = useState<any>({
+  const [shopping, setShopping] = useState<AssessmentData['shopping']>({
     onlineOrdersPerMonth: 4,
     clothingItemsPerMonth: 1,
     electronicsPerYear: 1
   });
 
-  const [travel, setTravel] = useState<any>({
+  const [travel, setTravel] = useState<AssessmentData['travel']>({
     shortHaulFlights: 1,
     longHaulFlights: 0,
     hotelNights: 3
@@ -96,24 +124,24 @@ export default function AssessmentPage() {
     }
   };
 
-  const updateTransport = (field: string, value: any) => {
-    setTransport((prev: any) => ({ ...prev, [field]: value }));
+  const updateTransport = <K extends keyof AssessmentData['transport']>(field: K, value: AssessmentData['transport'][K]) => {
+    setTransport((prev) => ({ ...prev, [field]: value }));
   };
 
-  const updateFood = (field: string, value: any) => {
-    setFood((prev: any) => ({ ...prev, [field]: value }));
+  const updateFood = <K extends keyof AssessmentData['food']>(field: K, value: AssessmentData['food'][K]) => {
+    setFood((prev) => ({ ...prev, [field]: value }));
   };
 
-  const updateEnergy = (field: string, value: any) => {
-    setEnergy((prev: any) => ({ ...prev, [field]: value }));
+  const updateEnergy = <K extends keyof AssessmentData['energy']>(field: K, value: AssessmentData['energy'][K]) => {
+    setEnergy((prev) => ({ ...prev, [field]: value }));
   };
 
-  const updateShopping = (field: string, value: any) => {
-    setShopping((prev: any) => ({ ...prev, [field]: value }));
+  const updateShopping = <K extends keyof AssessmentData['shopping']>(field: K, value: AssessmentData['shopping'][K]) => {
+    setShopping((prev) => ({ ...prev, [field]: value }));
   };
 
-  const updateTravel = (field: string, value: any) => {
-    setTravel((prev: any) => ({ ...prev, [field]: value }));
+  const updateTravel = <K extends keyof AssessmentData['travel']>(field: K, value: AssessmentData['travel'][K]) => {
+    setTravel((prev) => ({ ...prev, [field]: value }));
   };
 
   // Stepper helper
@@ -180,12 +208,7 @@ export default function AssessmentPage() {
             <div className={styles.formGroup}>
               <h3 className={styles.questionTitle}>How do you primarily commute?</h3>
               <div className={styles.buttonGroupGrid}>
-                {[
-                  { id: 'walk_cycle', label: 'Walk / Cycle', icon: Bike },
-                  { id: 'public', label: 'Public Transport', icon: Bus },
-                  { id: 'car', label: 'Private Car', icon: Car },
-                  { id: 'wfh', label: 'Work From Home', icon: Home }
-                ].map((item) => {
+                {COMMUTE_MODES.map((item) => {
                   const Icon = item.icon;
                   const active = transport.mode === item.id;
                   return (
@@ -208,7 +231,7 @@ export default function AssessmentPage() {
                     <label>Fuel Type</label>
                     <select 
                       value={transport.fuelType} 
-                      onChange={(e) => updateTransport('fuelType', e.target.value)}
+                      onChange={(e) => updateTransport('fuelType', e.target.value as any)}
                       className={styles.select}
                     >
                       <option value="petrol">Petrol</option>
@@ -240,7 +263,7 @@ export default function AssessmentPage() {
                     <label>Public Transport Mode</label>
                     <select 
                       value={transport.publicMode} 
-                      onChange={(e) => updateTransport('publicMode', e.target.value)}
+                      onChange={(e) => updateTransport('publicMode', e.target.value as any)}
                       className={styles.select}
                     >
                       <option value="bus">Bus</option>
@@ -272,13 +295,7 @@ export default function AssessmentPage() {
             <div className={styles.formGroup}>
               <h3 className={styles.questionTitle}>Which best describes your diet?</h3>
               <div className={styles.foodGrid}>
-                {[
-                  { id: 'vegan', label: 'Vegan', desc: 'No animal products', em: '1.0 t CO₂/yr' },
-                  { id: 'vegetarian', label: 'Vegetarian', desc: 'No meat, includes dairy/eggs', em: '1.4 t CO₂/yr' },
-                  { id: 'flexitarian', label: 'Flexitarian', desc: 'Mostly plant-based, occasional meat', em: '1.9 t CO₂/yr' },
-                  { id: 'meat_eater', label: 'Meat Eater', desc: 'Standard poultry, fish, some red meat', em: '2.5 t CO₂/yr' },
-                  { id: 'heavy_meat_eater', label: 'Heavy Meat Eater', desc: 'Red meat or lamb almost daily', em: '3.3 t CO₂/yr' }
-                ].map((item) => {
+                {DIET_TYPES.map((item) => {
                   const active = food.dietType === item.id;
                   return (
                     <button
@@ -305,7 +322,7 @@ export default function AssessmentPage() {
                   <label>Food Waste Habits</label>
                   <select
                     value={food.wasteLevel}
-                    onChange={(e) => updateFood('wasteLevel', e.target.value)}
+                    onChange={(e) => updateFood('wasteLevel', e.target.value as any)}
                     className={styles.select}
                   >
                     <option value="none">Zero Waste (Compost / Meal Planning)</option>
@@ -317,11 +334,7 @@ export default function AssessmentPage() {
                 <div className={styles.inputField}>
                   <label>How much of your food is locally sourced?</label>
                   <div className={styles.radioGroup}>
-                    {[
-                      { id: 'under_25', label: 'Under 25% (Mostly imported)' },
-                      { id: '25_50', label: '25% to 50%' },
-                      { id: 'over_50', label: 'Over 50% (Farm-to-table focus)' }
-                    ].map((item) => (
+                    {LOCAL_FOOD_RATIOS.map((item) => (
                       <label key={item.id} className={styles.radioLabel}>
                         <input 
                           type="radio" 
@@ -385,7 +398,7 @@ export default function AssessmentPage() {
                   <label>Home Dimensions</label>
                   <select
                     value={energy.homeSize}
-                    onChange={(e) => updateEnergy('homeSize', e.target.value)}
+                    onChange={(e) => updateEnergy('homeSize', e.target.value as any)}
                     className={styles.select}
                   >
                     <option value="studio">Studio Apartment</option>
@@ -399,11 +412,7 @@ export default function AssessmentPage() {
               <div className={styles.inputField} style={{ marginTop: '24px' }}>
                 <label>Household Electricity Source</label>
                 <div className={styles.energySourceGrid}>
-                  {[
-                    { id: 'grid', label: 'Standard Grid Power', desc: 'Fossil-fuel mix (coal/gas)', factor: '0.82 kg/kWh' },
-                    { id: 'mixed', label: 'Mixed Clean Grid', desc: 'Standard grid + partial rooftop solar', factor: '0.45 kg/kWh' },
-                    { id: 'solar', label: '100% Rooftop Solar', desc: 'Self-sufficient solar array', factor: '0.05 kg/kWh' }
-                  ].map((item) => {
+                  {ENERGY_SOURCES.map((item) => {
                     const active = energy.source === item.id;
                     return (
                       <button
