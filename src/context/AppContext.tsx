@@ -2,7 +2,17 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { mockAuth, mockDb, isFirebaseConfigured } from '@/lib/firebase';
-import { AssessmentData, calculateAssessment } from '@/utils/carbonCalculator';
+import { AssessmentData, calculateAssessment, CO2Breakdown } from '@/utils/carbonCalculator';
+
+export interface Assessment extends CO2Breakdown {
+  userId: string;
+  createdAt: string;
+  score: number;
+  category: string;
+  color: string;
+  badge: string;
+  id?: string;
+}
 
 interface UserProfile {
   uid: string;
@@ -36,9 +46,16 @@ interface ChatMessage {
   timestamp: string;
 }
 
+export interface SimulatorSliders {
+  carDays: number;
+  plantMeals: number;
+  energyKwh: number;
+  purchases: number;
+}
+
 interface AppContextType {
   user: UserProfile | null;
-  assessment: any | null;
+  assessment: Assessment | null;
   challenges: UserChallenge[];
   chatHistory: ChatMessage[];
   communityStats: {
@@ -49,19 +66,19 @@ interface AppContextType {
   isLoading: boolean;
   login: (email: string, name: string) => void;
   logout: () => void;
-  submitAssessment: (data: AssessmentData) => Promise<any>;
+  submitAssessment: (data: AssessmentData) => Promise<Assessment | null>;
   acceptChallenge: (challengeId: string) => void;
   completeChallenge: (challengeId: string) => void;
   sendCoachMessage: (text: string) => Promise<void>;
   resetChallenges: () => Promise<void>;
-  adoptSimulatorPlan: (savingsKg: number, sliders: any) => void;
+  adoptSimulatorPlan: (savingsKg: number, sliders: SimulatorSliders) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [assessment, setAssessment] = useState<any | null>(null);
+  const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [challenges, setChallenges] = useState<UserChallenge[]>([]);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [communityStats, setCommunityStats] = useState({
@@ -380,7 +397,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLoading(false);
   };
 
-  const adoptSimulatorPlan = (savingsKg: number, sliders: any) => {
+  const adoptSimulatorPlan = (savingsKg: number, sliders: SimulatorSliders) => {
     if (!user) return;
     
     // Convert simulator selections into custom challenges

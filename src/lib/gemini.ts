@@ -1,8 +1,25 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
+export interface ClimateReport {
+  summary: string;
+  topSources: string[];
+  recommendations: string[];
+  motivationalClose?: string;
+}
+
+export interface GeminiChallenge {
+  id?: string;
+  title: string;
+  description: string;
+  category: string;
+  estimatedCO2SavedKg: number;
+  xpReward: number;
+  difficulty: string;
+}
+
 // Initialize the Google Gen AI client if API key is present
 const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-let ai: any = null;
+let ai: GoogleGenerativeAI | null = null;
 
 if (apiKey) {
   try {
@@ -203,7 +220,7 @@ function generateMockCoachReply(message: string, context: UserContext): string {
 // GEMINI API CALLERS
 // ----------------------------------------------------
 
-export async function askGeminiReport(data: UserContext): Promise<any> {
+export async function askGeminiReport(data: UserContext): Promise<ClimateReport> {
   if (!ai) {
     // Return mock database report
     return generateMockReport(data);
@@ -255,7 +272,7 @@ export async function askGeminiReport(data: UserContext): Promise<any> {
   }
 }
 
-export async function askGeminiChallenges(data: UserContext): Promise<any[]> {
+export async function askGeminiChallenges(data: UserContext): Promise<GeminiChallenge[]> {
   if (!ai) {
     return generateMockChallenges(data);
   }

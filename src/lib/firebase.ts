@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, User } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, User, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -15,8 +15,8 @@ const firebaseConfig = {
 const isFirebaseConfigured = !!process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 
 let app;
-let auth: any;
-let db: any;
+let auth: Auth | null = null;
+let db: Firestore | null = null;
 
 if (isFirebaseConfigured) {
   try {
@@ -182,7 +182,7 @@ export const mockDb = {
     if (isFirebaseConfigured && db) {
       try {
         const { doc: fsDoc, setDoc: fsSetDoc } = require('firebase/firestore');
-        fsSetDoc(fsDoc(db, 'collections', collectionName), { items: data }).catch((e: any) => console.error('Firestore set error:', e));
+        fsSetDoc(fsDoc(db, 'collections', collectionName), { items: data }).catch((e: Error) => console.error('Firestore set error:', e));
       } catch (err) {
         console.error('Error loading Firestore modules for set:', err);
       }
@@ -190,15 +190,15 @@ export const mockDb = {
   },
 
   // Get single document
-  getDoc: (collectionName: string, id: string): any | null => {
+  getDoc: <T = any>(collectionName: string, id: string): T | null => {
     const items = mockDb.get(collectionName);
-    return items.find((item: any) => item.id === id || item.uid === id) || null;
+    return items.find((item: { id?: string; uid?: string }) => item.id === id || item.uid === id) || null;
   },
 
   // Update or insert a document
-  saveDoc: (collectionName: string, id: string, docData: any) => {
+  saveDoc: <T extends Record<string, any>>(collectionName: string, id: string, docData: T) => {
     const items = mockDb.get(collectionName);
-    const index = items.findIndex((item: any) => item.id === id || item.uid === id);
+    const index = items.findIndex((item: { id?: string; uid?: string }) => item.id === id || item.uid === id);
     const newDoc = { ...(index >= 0 ? items[index] : {}), ...docData, id };
     
     if (index >= 0) {
@@ -211,7 +211,7 @@ export const mockDb = {
     if (isFirebaseConfigured && db) {
       try {
         const { doc: fsDoc, setDoc: fsSetDoc } = require('firebase/firestore');
-        fsSetDoc(fsDoc(db, collectionName, id), newDoc).catch((e: any) => console.error('Firestore write error:', e));
+        fsSetDoc(fsDoc(db, collectionName, id), newDoc).catch((e: Error) => console.error('Firestore write error:', e));
       } catch (err) {
         console.error('Error loading Firestore modules for saveDoc:', err);
       }
@@ -244,7 +244,7 @@ export const mockAuth = {
       try {
         const { onAuthStateChanged } = require('firebase/auth');
         const { doc: fsDoc, getDoc: fsGetDoc } = require('firebase/firestore');
-        onAuthStateChanged(auth, async (firebaseUser: any) => {
+        onAuthStateChanged(auth, async (firebaseUser: User | null) => {
           if (firebaseUser) {
             const uid = firebaseUser.uid;
             const userDocRef = fsDoc(db, 'users', uid);
@@ -269,7 +269,7 @@ export const mockAuth = {
     this.listeners.forEach(cb => cb(this.currentUser));
   },
 
-  onAuthStateChanged(callback: (user: any | null) => void) {
+  onAuthStateChanged(callback: (user: MockUser | null) => void) {
     this.listeners.push(callback);
     callback(this.currentUser);
     return () => {
@@ -278,8 +278,8 @@ export const mockAuth = {
   },
 
   signInMock(email: string, name: string) {
-    let users = mockDb.get('users');
-    let user = users.find((u: any) => u.email === email);
+    let users = mockDb.get('users') as MockUser[];
+    let user = users.find((u) => u.email === email);
     
     if (!user) {
       user = {
@@ -304,7 +304,7 @@ export const mockAuth = {
         const { signInAnonymously } = require('firebase/auth');
         const { doc: fsDoc, getDoc: fsGetDoc, setDoc: fsSetDoc } = require('firebase/firestore');
         
-        signInAnonymously(auth).then(async (cred: any) => {
+        signInAnonymously(auth).then(async (cred: { user: User }) => {
           const uid = cred.user.uid;
           const userDocRef = fsDoc(db, 'users', uid);
           const userSnapshot = await fsGetDoc(userDocRef);
@@ -344,7 +344,7 @@ export const mockAuth = {
           }
 
           mockAuth.notify();
-        }).catch((e: any) => console.error('Firebase Auth/Sync Error:', e));
+        }).catch((e: Error) => console.error('Firebase Auth/Sync Error:', e));
       } catch (err) {
         console.error('Error importing Firebase Auth modules:', err);
       }
@@ -367,7 +367,7 @@ export const mockAuth = {
     if (isFirebaseConfigured && auth) {
       try {
         const { signOut: fbSignOut } = require('firebase/auth');
-        fbSignOut(auth).catch((e: any) => console.error('Firebase signout error:', e));
+        fbSignOut(auth).catch((e: Error) => console.error('Firebase signout error:', e));
       } catch (err) {
         console.error('Error importing Firebase Auth signout module:', err);
       }
